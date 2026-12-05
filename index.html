@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#111827">
+<meta name="description" content="A private, simple streak calendar.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<title>Private Streak</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1020;--panel:#151d31;--panel2:#202b45;--text:#f4f5fb;--muted:#9aa8c2;--accent:#7562e8;--accent2:#a99aff;--line:#2b3650;--gold:#f4c96b}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(145deg,#0b1020,#121a2d);color:var(--text);font:15px/1.45 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;min-height:100vh;padding:env(safe-area-inset-top) 13px env(safe-area-inset-bottom)}
+main{width:min(100%,760px);margin:0 auto;padding:20px 0 34px}.head{display:flex;align-items:center;justify-content:space-between;gap:12px}.brand{display:flex;align-items:center;gap:11px}.logo{width:44px;height:44px;border-radius:14px;background:#2a2350;display:grid;place-items:center;font-size:23px;border:1px solid #594c91}h1{font-size:clamp(25px,6vw,34px);letter-spacing:-.8px;margin:0}.subtitle{color:var(--muted);font-size:12px;margin-top:2px}.tag{font-size:10px;letter-spacing:.1em;text-transform:uppercase;border:1px solid #51447d;color:#d8ceff;background:#241d3c;border-radius:99px;padding:7px 10px;white-space:nowrap}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:19px 0 13px}.stat{background:var(--panel);border:1px solid var(--line);border-radius:17px;padding:14px}.stat span{font-size:11px;color:var(--muted);display:block}.stat strong{font-size:29px;display:block;line-height:1.2;margin-top:4px;font-variant-numeric:tabular-nums}.stat small{font-size:11px;color:var(--muted)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:19px;padding:14px;margin:12px 0}.monthbar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:13px}.monthbar h2{font-size:19px;margin:0}.nav{display:flex;gap:7px}button{font:inherit;color:var(--text);background:var(--panel2);border:1px solid var(--line);border-radius:11px;padding:9px 12px;cursor:pointer}button:active{transform:scale(.98)}button:focus-visible,input:focus-visible{outline:2px solid var(--accent2);outline-offset:2px}button:disabled{opacity:.35;cursor:not-allowed}.iconbtn{width:40px;height:38px;padding:0;font-size:22px}.week,.calendar{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}.week div{text-align:center;color:var(--muted);font-size:11px;padding:4px 0}.day{aspect-ratio:1/1;min-height:38px;padding:0;border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;background:#10182a;position:relative}.day .n{font-size:14px}.day .check{font-size:9px;line-height:10px}.day.done{background:var(--accent);border-color:var(--accent2);color:white}.day.today{box-shadow:inset 0 0 0 2px var(--gold)}.day:disabled{opacity:.22;cursor:not-allowed}.blank{aspect-ratio:1/1}.legend{display:flex;gap:14px;flex-wrap:wrap;color:var(--muted);font-size:11px;margin:13px 2px 0}.swatch{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:5px;background:var(--accent)}.swatch.today{background:transparent;border:2px solid var(--gold)}.hint{font-size:11px;color:var(--muted);margin:12px 2px 0}.actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}.actions button{font-size:13px}.primary{background:#3a326e;border-color:#7668c9}.danger{color:#ffc5c5}.foot{text-align:center;color:var(--muted);font-size:11px;padding:7px 12px 0}.toast{position:fixed;bottom:calc(18px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);background:#283452;color:white;border:1px solid #58688e;padding:10px 15px;border-radius:99px;font-size:12px;opacity:0;pointer-events:none;transition:opacity .2s;max-width:90vw;text-align:center}.toast.show{opacity:1}.file{display:none}@media(min-width:600px){.stats{grid-template-columns:repeat(3,1fr)}.day{min-height:54px}.day .n{font-size:16px}.card{padding:19px}.stat{padding:17px}}
+</style>
+</head>
+<body>
+<main>
+ <header class="head">
+  <div class="brand"><div class="logo">🔒</div><div><h1>Private Streak</h1><div class="subtitle">18 Nov 2026 — 31 Dec 2027</div></div></div>
+  <span class="tag">Personal tracker</span>
+ </header>
+ <section class="stats" aria-live="polite">
+  <div class="stat"><span>TOTAL MARKED DAYS</span><strong id="total">18</strong><small>Days completed</small></div>
+  <div class="stat"><span>THIS MONTH</span><strong id="monthTotal">13</strong><small>Marked this month</small></div>
+  <div class="stat"><span>TRACKER PERIOD</span><strong>409</strong><small>Calendar days</small></div>
+ </section>
+ <section class="card">
+  <div class="monthbar"><button class="iconbtn" id="prev" aria-label="Previous month">‹</button><h2 id="monthTitle">November 2026</h2><button class="iconbtn" id="next" aria-label="Next month">›</button></div>
+  <div class="week" aria-hidden="true"><div>Sun</div><div>Mon</div><div>Tue</div><div>Wed</div><div>Thu</div><div>Fri</div><div>Sat</div></div>
+  <div class="calendar" id="calendar" aria-label="Calendar dates"></div>
+  <div class="legend"><span><i class="swatch"></i>Completed</span><span><i class="swatch today"></i>Today</span><span>Tap a date to toggle</span></div>
+  <p class="hint">Your first 18 days are pre-marked: 18 November–5 December 2026. Tap any date in the tracker period to mark or unmark it.</p>
+ </section>
+ <section class="card">
+  <div class="monthbar"><h2 style="font-size:16px">Backup & restore</h2></div>
+  <div class="actions">
+   <button class="primary" id="export">↓ Export backup</button>
+   <button id="importBtn">↑ Restore backup</button>
+   <input class="file" type="file" id="importFile" accept="application/json,.json">
+  </div>
+  <p class="hint">Export a backup regularly. Restore a previously exported JSON file if you change phones or clear browser data.</p>
+ </section>
+ <div class="foot">Your marks are stored on this device in this browser. No account or PIN required.</div>
+</main>
+<div class="toast" id="toast" role="status"></div>
+<script>
+(() => {
+ 'use strict';
+ const START = new Date(2026,10,18), END = new Date(2027,11,31);
+ const STORAGE_KEY = 'private-streak-calendar-v1';
+ const $ = id => document.getElementById(id);
+ const pad = n => String(n).padStart(2,'0');
+ const keyOf = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+ const initial = [];
+ for(let d=18;d<=30;d++) initial.push(`2026-11-${pad(d)}`);
+ for(let d=1;d<=5;d++) initial.push(`2026-12-${pad(d)}`);
+ let marked = new Set(initial);
+ let view = new Date(2026,10,1);
+ let toastTimer;
+ function notify(message){
+  const el=$('toast');el.textContent=message;el.classList.add('show');
+  clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('show'),2200);
+ }
+ function validDateKey(k){
+  if(typeof k!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(k))return false;
+  const d=new Date(k+'T12:00:00');
+  return !Number.isNaN(d.getTime()) && keyOf(d)===k && d>=START && d<=END;
+ }
+ function persist(){
+  try{localStorage.setItem(STORAGE_KEY,JSON.stringify([...marked].sort()));}
+  catch(e){notify('Could not save. Export a backup to keep your marks.');}
+ }
+ function updateStats(){
+  $('total').textContent=marked.size;
+  const prefix=`${view.getFullYear()}-${pad(view.getMonth()+1)}-`;
+  $('monthTotal').textContent=[...marked].filter(k=>k.startsWith(prefix)).length;
+ }
+ function render(){
+  $('monthTitle').textContent=view.toLocaleDateString('en-US',{month:'long',year:'numeric'});
+  $('prev').disabled=view.getFullYear()===2026&&view.getMonth()===10;
+  $('next').disabled=view.getFullYear()===2027&&view.getMonth()===11;
+  const first=new Date(view.getFullYear(),view.getMonth(),1);
+  const offset=first.getDay(), count=new Date(view.getFullYear(),view.getMonth()+1,0).getDate();
+  const today=new Date();today.setHours(0,0,0,0);
+  const host=$('calendar');host.replaceChildren();
+  for(let i=0;i<offset;i++){const blank=document.createElement('div');blank.className='blank';host.append(blank);}
+  for(let n=1;n<=count;n++){
+   const d=new Date(view.getFullYear(),view.getMonth(),n),k=keyOf(d),allowed=d>=START&&d<=END,done=marked.has(k);
+   const b=document.createElement('button');
+   b.type='button';b.className='day'+(done?' done':'')+(d.getTime()===today.getTime()?' today':'');
+   b.disabled=!allowed;b.setAttribute('aria-pressed',String(done));
+   b.setAttribute('aria-label',d.toDateString()+(done?', completed':', not completed'));
+   const num=document.createElement('span');num.className='n';num.textContent=n;b.append(num);
+   if(done){const check=document.createElement('span');check.className='check';check.textContent='✓';b.append(check);}
+   b.addEventListener('click',()=>{
+    if(!allowed)return;
+    if(marked.has(k))marked.delete(k);else marked.add(k);
+    persist();render();
+   });
+   host.append(b);
+  }
+  updateStats();
+ }
+ $('prev').addEventListener('click',()=>{view=new Date(view.getFullYear(),view.getMonth()-1,1);render();});
+ $('next').addEventListener('click',()=>{view=new Date(view.getFullYear(),view.getMonth()+1,1);render();});
+ $('export').addEventListener('click',()=>{
+  const data={app:'Private Streak',version:1,start:'2026-11-18',end:'2027-12-31',exportedAt:new Date().toISOString(),marked:[...marked].sort()};
+  const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
+  const url=URL.createObjectURL(blob),a=document.createElement('a');
+  a.href=url;a.download='private-streak-backup.json';document.body.append(a);a.click();a.remove();URL.revokeObjectURL(url);
+  notify('Backup exported.');
+ });
+ $('importBtn').addEventListener('click',()=>$('importFile').click());
+ $('importFile').addEventListener('change',async e=>{
+  const file=e.target.files&&e.target.files[0];if(!file)return;
+  try{
+   const data=JSON.parse(await file.text());
+   if(!data||!Array.isArray(data.marked))throw new Error('Invalid backup');
+   const clean=[...new Set(data.marked.filter(validDateKey))];
+   if(!confirm(`Restore ${clean.length} marked days? This replaces the marks currently on this device.`))return;
+   marked=new Set(clean);persist();render();notify('Backup restored.');
+  }catch(err){notify('That backup file could not be read.');}
+  finally{e.target.value='';}
+ });
+ try{
+  const saved=localStorage.getItem(STORAGE_KEY);
+  if(saved!==null){
+   const parsed=JSON.parse(saved);
+   if(Array.isArray(parsed))marked=new Set(parsed.filter(validDateKey));
+  }
+ }catch(e){notify('Saved data could not be read. Starting with 18 pre-marked days.');}
+ render();
+ if('serviceWorker' in navigator && location.protocol.startsWith('http')){
+  window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+ }
+})();
+</script>
+</body>
+</html>
